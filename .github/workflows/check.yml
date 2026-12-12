@@ -40,4 +40,4 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: SamuelCox/samuel-cox-infra/.github/workflows/publish-image.yaml@f3723774bf4e80da0c0addec741335de43057a9b1ce2fe94c77c71b365cf2594
+    uses: SamuelCox/samuel-cox-infra/.github/workflows/publish-image.yaml@3d7a4b8df9ab2f074e288d21b36bd1a039fc5eef64a12d5bfa0dcc87eb7f4648
