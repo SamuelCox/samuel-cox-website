@@ -1,0 +1,33 @@
+name: Verify main
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm audit --audit-level=high
+      - name: Build and smoke-test the Docker image
+        shell: bash
+        run: |
+          docker build --pull -t samuel-cox-website .
+          container=$(docker run --rm -d -p 127.0.0.1::8080 samuel-cox-website)
+          trap 'docker stop "$container" >/dev/null' EXIT
+          address=$(docker port "$container" 8080/tcp)
+          curl --fail --silent --show-error --retry 5 --retry-connrefused "http://$address/" |
+            grep -F '<title>Samuel Cox</title>'

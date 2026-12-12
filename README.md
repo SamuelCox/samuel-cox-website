@@ -1,1 +1,32 @@
-# samuel-cox-website
+# Samuel Cox website
+
+A small personal website built with React, TypeScript and Vite. Edit the homepage in `src/App.tsx` and its styles in `src/styles.css`.
+
+## Local development
+
+Use Node.js 26.15.0 or a newer 26.x release.
+
+```sh
+npm ci
+npm run hooks:install
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173).
+
+## Checks
+
+Commit directly on `main`. Install [Trivy](https://trivy.dev/docs/latest/getting-started/installation/) and make sure it is on your `PATH`. On Windows, use `winget install --id AquaSecurity.Trivy --exact` and reopen your terminal.
+
+The pre-commit hook scans the staged snapshot for high and critical vulnerabilities, secrets, and misconfigurations, then runs `npm run check` for linting, type checking, and a production build. Use `npm run scan` to scan the working tree directly. Pushes to `main` trigger linting, type checking, a dependency audit, and a Docker smoke test in GitHub Actions.
+
+## Docker
+
+With Docker running, build the image and start a container from the repo root.
+
+```sh
+docker build -t samuel-cox-website .
+docker run --rm -p 8080:8080 samuel-cox-website
+```
+
+Open [http://localhost:8080](http://localhost:8080). The image serves the production build with Nginx.

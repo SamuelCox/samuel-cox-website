@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+if [ "$(git symbolic-ref --quiet --short HEAD)" != main ]; then
+  echo 'Commit on main.' >&2
+  exit 1
+fi
+
+git diff --cached --check
+npm run scan -- --staged
+npm run check
