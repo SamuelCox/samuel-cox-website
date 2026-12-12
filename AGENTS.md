@@ -11,4 +11,4 @@
 
 - Enable the versioned hooks once per checkout with `npm run hooks:install`.
 - Install Trivy and make it available on `PATH`. The pre-commit hook checks staged whitespace, scans the staged snapshot with Trivy, and runs `npm run check` against the working tree. Trivy blocks high and critical vulnerabilities, secrets, and misconfigurations. Review the staged diff so it contains the changes you verified.
-- After pushing to `main`, check the Verify main workflow. It repeats the checks from a clean checkout, audits dependencies, and builds and smoke-tests the Docker image. Fix a failing contribution promptly on `main`.
+- After pushing to `main`, check the Verify main workflow. It repeats the checks from a clean checkout, audits dependencies, and builds and smoke-tests the Docker image. It publishes to GHCR once verification passes. Fix a failing contribution promptly on `main`.

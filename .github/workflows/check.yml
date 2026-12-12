@@ -34,3 +34,10 @@ jobs:
             exit 1
           fi
           grep -F '<title>Samuel Cox</title>' <<< "$page"
+
+  publish:
+    needs: verify
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml

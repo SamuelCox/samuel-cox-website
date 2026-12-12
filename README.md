@@ -30,3 +30,5 @@ docker run --rm -p 8080:8080 samuel-cox-website
 ```
 
 Open [http://localhost:8080](http://localhost:8080). The image serves the production build with Nginx.
+
+After the checks pass on a push to `main`, GitHub Actions publishes the image to `ghcr.io/samuelcox/samuel-cox-website` with the full commit SHA as its tag. The workflow summary records the immutable digest reference.
