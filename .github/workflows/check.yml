@@ -29,5 +29,8 @@ jobs:
           container=$(docker run --rm -d -p 127.0.0.1::8080 samuel-cox-website)
           trap 'docker stop "$container" >/dev/null' EXIT
           address=$(docker port "$container" 8080/tcp)
-          curl --fail --silent --show-error --retry 5 --retry-connrefused "http://$address/" |
-            grep -F '<title>Samuel Cox</title>'
+          if ! page=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-max-time 20 "http://$address/"); then
+            docker logs "$container"
+            exit 1
+          fi
+          grep -F '<title>Samuel Cox</title>' <<< "$page"
