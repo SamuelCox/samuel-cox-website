@@ -1,6 +1,6 @@
 # Samuel Cox website
 
-A small personal website built with React, TypeScript and Vite. Edit the homepage in `src/App.tsx` and its styles in `src/styles.css`.
+A small personal website built with SolidJS, TypeScript and Vite. Edit the homepage in `src/App.tsx` and its styles in `src/styles.css`.
 
 ## Local development
 

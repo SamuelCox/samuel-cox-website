@@ -3,7 +3,7 @@
 ## Development workflow
 
 - Follow trunk-based development. Work and commit directly on `main`. Keep commits small and leave `main` in a buildable state.
-- Write application code and tooling configuration in TypeScript. Use `.tsx` for React components and `.ts` for other source files. Raw JavaScript files are prohibited.
+- Write application code and tooling configuration in TypeScript. Use `.tsx` for SolidJS components and `.ts` for other source files. Raw JavaScript files are prohibited.
 - Use the bundled Cousine font throughout the site, with a generic monospace fallback while it loads.
 - Use the Node version in `.nvmrc` and install dependencies with `npm ci`. Commit `package-lock.json` when dependencies change.
 
