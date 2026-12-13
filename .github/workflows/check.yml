@@ -35,9 +35,67 @@ jobs:
           fi
           grep -F '<title>Samuel Cox</title>' <<< "$page"
 
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: static-website
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+
   publish:
     needs: verify
     permissions:
       contents: read
       packages: write
     uses: SamuelCox/samuel-cox-infra/.github/workflows/publish-image.yaml@3d7a4b8df9ab2f074e288d21b36bd1a039fc5eef64a12d5bfa0dcc87eb7f4648
+
+  publish-static:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: publish-static-website
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: static-website
+          path: dist
+
+      - name: Publish verified files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.STATIC_DEPLOY_KEY }}
+        run: |
+          main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "main has advanced. Its workflow will publish the site."
+            exit 0
+          fi
+
+          test -s dist/index.html
+          : "${DEPLOY_KEY:?Set STATIC_DEPLOY_KEY}"
+          key_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$key_dir"' EXIT
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$key_dir/deploy-key"
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$key_dir/known-hosts"
+          export GIT_SSH_COMMAND="ssh -i $key_dir/deploy-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$key_dir/known-hosts"
+
+          git clone git@github.com:SamuelCox/samuel-cox-website-deploy.git release
+          git -C release switch -C main
+          mkdir -p release/public
+          rsync -a --delete dist/ release/public/
+          git -C release add -A -- public
+          if git -C release diff --cached --quiet; then
+            echo "The verified files are already published."
+            exit 0
+          fi
+
+          git -C release -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish website from $GITHUB_SHA"
+          git -C release push origin HEAD:refs/heads/main
