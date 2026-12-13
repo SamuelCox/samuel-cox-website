@@ -21,6 +21,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:e2e
       - run: npm audit --audit-level=high
       - name: Build and smoke-test the Docker image
         shell: bash

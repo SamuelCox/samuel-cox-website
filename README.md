@@ -18,7 +18,14 @@ Open [http://localhost:5173](http://localhost:5173).
 
 Commit directly on `main`. Install [Trivy](https://trivy.dev/docs/latest/getting-started/installation/) and make sure it is on your `PATH`. On Windows, use `winget install --id AquaSecurity.Trivy --exact` and reopen your terminal.
 
-The pre-commit hook scans the staged snapshot for high and critical vulnerabilities, secrets, and misconfigurations, then runs `npm run check` for linting, type checking, and a production build. Use `npm run scan` to scan the working tree directly. Pushes to `main` trigger linting, type checking, a dependency audit, and a Docker smoke test in GitHub Actions.
+The pre-commit hook scans the staged snapshot for high and critical vulnerabilities, secrets, and misconfigurations, then runs `npm run check` for linting, type checking, and a production build. Use `npm run scan` to scan the working tree directly. On pushes to `main`, GitHub Actions runs `npm run check`, the end-to-end test, a dependency audit, and a Docker smoke test.
+
+Install Playwright's headless Chromium once per Playwright version, then run the end-to-end test against a fresh production build.
+
+```sh
+npx playwright install chromium --only-shell
+npm run test:e2e
+```
 
 ## Docker
 

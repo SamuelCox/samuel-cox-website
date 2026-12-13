@@ -312,6 +312,7 @@ FakesAssemblies/
 .ntvs_analysis.dat
 node_modules/
 dist/
+/test-results/
 
 # Visual Studio 6 build log
 *.plg
