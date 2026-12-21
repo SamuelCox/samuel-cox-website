@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -49,10 +49,31 @@ jobs:
 
   publish:
     needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
-    uses: SamuelCox/samuel-cox-infra/.github/workflows/publish-image.yaml@3d7a4b8df9ab2f074e288d21b36bd1a039fc5eef64a12d5bfa0dcc87eb7f4648
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and publish to GHCR
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s\n' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          unset GHCR_TOKEN
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+
+          docker buildx build --push --tag "$image:$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --metadata-file "$RUNNER_TEMP/image.json" .
+          digest="$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$RUNNER_TEMP/image.json")"
+          printf 'Published %s@%s\n' "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"
 
   publish-static:
     needs: verify
@@ -81,10 +102,11 @@ jobs:
 
           test -s dist/index.html
           : "${DEPLOY_KEY:?Set STATIC_DEPLOY_KEY}"
+          umask 077
           key_dir="$(mktemp -d)"
           trap 'rm -rf -- "$key_dir"' EXIT
-          umask 077
           printf '%s\n' "$DEPLOY_KEY" > "$key_dir/deploy-key"
+          unset DEPLOY_KEY
           printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$key_dir/known-hosts"
           export GIT_SSH_COMMAND="ssh -i $key_dir/deploy-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$key_dir/known-hosts"
 
