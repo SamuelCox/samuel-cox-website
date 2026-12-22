@@ -1,5 +1,6 @@
 import { createSignal, onCleanup, onMount } from 'solid-js'
 import type { JSX } from 'solid-js'
+import Blog from './Blog'
 
 function currentPage() {
   const path = window.location.pathname.replace(/\/(?:index\.html)?$/, '')
@@ -51,7 +52,7 @@ export default function App() {
               {' '}I'm a maintainer of <a href="https://github.com/opensearch-project/opensearch-net">opensearch-net</a>
             </p>
           </div>
-          {page() === 'Blog' && <p>No posts yet.</p>}
+          {page() === 'Blog' && <Blog />}
         </div>
       </div>
       <div class="skyline" aria-hidden="true">

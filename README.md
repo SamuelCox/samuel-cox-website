@@ -14,6 +14,20 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173).
 
+The blog page lists titles with `GET /api/v1/blogs`, searches with
+`GET /api/v1/blogs/search`, and opens posts with `GET /api/v1/blogs/{id}`.
+Leave `VITE_BLOG_API_URL` unset until the service is deployed. The website uses
+same-origin `/api/v1/blogs` paths by default, which can be routed to the service
+through a reverse proxy on the droplet.
+
+If the API is eventually hosted on a separate origin, set `VITE_BLOG_API_URL`
+at build time and configure that origin to allow requests from the website.
+Replace this placeholder with the deployed API origin when it is ready.
+
+```dotenv
+VITE_BLOG_API_URL=https://blog-api.example.invalid
+```
+
 ## Checks
 
 Commit directly on `main`. Install [Trivy](https://trivy.dev/docs/latest/getting-started/installation/) and make sure it is on your `PATH`. On Windows, use `winget install --id AquaSecurity.Trivy --exact` and reopen your terminal.

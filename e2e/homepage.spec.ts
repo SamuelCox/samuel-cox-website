@@ -15,6 +15,16 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
   test.describe(`navigation at ${viewport.width}px`, () => {
     test.use({ viewport })
     test('the homepage shows Samuel Cox and links to About me and Blog', async ({ page }) => {
+      await page.route('**/api/v1/blogs', (route) => route.fulfill({
+        json: { items: [{ id: 'b6f7e9f1-dc7c-40be-aaf0-6f492e780263', title: 'Getting started with OpenSearch' }] },
+      }))
+      await page.route('**/api/v1/blogs/b6f7e9f1-dc7c-40be-aaf0-6f492e780263', (route) => route.fulfill({
+        json: {
+          id: 'b6f7e9f1-dc7c-40be-aaf0-6f492e780263',
+          title: 'Getting started with OpenSearch',
+          bodyHtml: '<p>Article content</p>'.repeat(100),
+        },
+      }))
       const response = await page.goto('/')
 
       expect(response?.status()).toBe(200)
@@ -40,7 +50,15 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await page.getByRole('link', { name: 'Blog' }).click()
       await expect(page).toHaveURL('/blog/')
       await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible()
-      expect(await layout(page)).toEqual(homeLayout)
+      await expect(page.getByRole('searchbox', { name: 'Search posts' })).toBeVisible()
+      const post = page.getByRole('list', { name: 'Blog posts' })
+        .getByRole('button', { name: 'Getting started with OpenSearch' })
+      const scene = page.locator('.night-scene')
+      const riverHeight = await scene.evaluate((element) => getComputedStyle(element, '::after').height)
+      await post.click()
+      await expect(page.getByRole('heading', { level: 2, name: 'Getting started with OpenSearch' })).toBeVisible()
+      expect(await scene.evaluate((element) => getComputedStyle(element, '::after').height)).toBe(riverHeight)
+      expect(await skyline.evaluate((element) => element === document.querySelector('.skyline'))).toBe(true)
 
       await page.goBack()
       await expect(page.getByRole('heading', { level: 1, name: 'Samuel Cox' })).toBeVisible()
